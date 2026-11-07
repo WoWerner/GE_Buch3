@@ -783,15 +783,18 @@ var
   i         : integer;
   rows      : longint;
   sHelp     : String;
+  FS: TFormatSettings;
 
 begin
+  FS := DefaultFormatSettings;
+  FS.DecimalSeparator := '.';
+
   frmDM.ZQueryHelp.SQL.Text:='select * from konten where (konten.Kontotype = "A" or konten.Kontotype = "E") and (konten.Statistik <> 99) order by konten.Sortpos';
-  sHelp := '--Beträge in Cent'#13#10;
   frmDM.ZQueryHelp.Open;
   while (not frmDM.ZQueryHelp.EOF) do
     begin
-      sHelp := sHelp + 'update konten set PlanSumme = '+frmDM.ZQueryHelp.FieldByName('PlanSumme').AsString.PadLeft(9, ' ')+
-                       ' where KontoNr = '+frmDM.ZQueryHelp.FieldByName('KontoNr').AsString.PadLeft(4, ' ')+
+      sHelp := sHelp + 'update konten set PlanSumme = '+Format('%11.2f', [frmDM.ZQueryHelp.FieldByName('PlanSumme').AsInteger / 100], FS)+
+                       ' * 100.0 where KontoNr = '+frmDM.ZQueryHelp.FieldByName('KontoNr').AsString.PadLeft(4, ' ')+
                        '; --('+frmDM.ZQueryHelp.FieldByName('Kontotype').AsString+') '+frmDM.ZQueryHelp.FieldByName('Name').AsString+#13#10;
       frmDM.ZQueryHelp.Next;
     end;
