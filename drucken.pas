@@ -953,6 +953,10 @@ begin
               if cbDatum.Checked
                 then
                   begin
+                    //Überschrift
+                    TwoColReportData[FRow].Col1 := DatetoStr(DateTimePickerBis.Date);
+                    TwoColReportData[FRow].Col2 := DatetoStr(DateTimePickerVon.Date-1);
+
                     //Daten Part 4 1. Durchgang "Normale Buchungen"
                     frmDM.ZQueryHelp.Close;
                     frmDM.ZQueryHelp.SQL.LoadFromFile(sAppDir+'module\SQL\SummenlisteDruckenBankenUmsatz.sql');
@@ -965,9 +969,6 @@ begin
                     frmDM.ZQueryHelp1.ParamByName('BJAHR').AsInteger := ediBuchungsjahr.value;
                     frmDM.ZQueryHelp1.ParamByName('DAT').AsString    := FormatDateTime('yyyy-mm-dd', DateTimePickerbis.Date);
                     frmDM.ZQueryHelp1.Open;
-
-                    TwoColReportData[FRow].Col1 := DatetoStr(DateTimePickerBis.Date);
-                    TwoColReportData[FRow].Col2 := DatetoStr(DateTimePickerVon.Date-1);
 
                     nSaveRow := FRow;
                     while not frmDM.ZQueryDrucken.EOF do
