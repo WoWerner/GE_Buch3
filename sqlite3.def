@@ -34,6 +34,7 @@ sqlite3_busy_handler
 sqlite3_busy_timeout
 sqlite3_cancel_auto_extension
 sqlite3_carray_bind
+sqlite3_carray_bind_v2
 sqlite3_changes
 sqlite3_changes64
 sqlite3_clear_bindings
@@ -121,6 +122,7 @@ sqlite3_get_clientdata
 sqlite3_get_table
 sqlite3_global_recover
 sqlite3_hard_heap_limit64
+sqlite3_incomplete
 sqlite3_initialize
 sqlite3_interrupt
 sqlite3_is_interrupted
@@ -184,6 +186,7 @@ sqlite3_result_int
 sqlite3_result_int64
 sqlite3_result_null
 sqlite3_result_pointer
+sqlite3_result_str
 sqlite3_result_subtype
 sqlite3_result_text
 sqlite3_result_text16
@@ -224,9 +227,11 @@ sqlite3_str_appendchar
 sqlite3_str_appendf
 sqlite3_str_errcode
 sqlite3_str_finish
+sqlite3_str_free
 sqlite3_str_length
 sqlite3_str_new
 sqlite3_str_reset
+sqlite3_str_truncate
 sqlite3_str_value
 sqlite3_str_vappendf
 sqlite3_strglob
@@ -289,7 +294,6 @@ sqlite3_wal_autocheckpoint
 sqlite3_wal_checkpoint
 sqlite3_wal_checkpoint_v2
 sqlite3_wal_hook
-sqlite3_win32_is_nt
 sqlite3_win32_mbcs_to_utf8
 sqlite3_win32_mbcs_to_utf8_v2
 sqlite3_win32_set_directory
@@ -304,6 +308,14 @@ sqlite3_win32_write_debug
 sqlite3changegroup_add
 sqlite3changegroup_add_change
 sqlite3changegroup_add_strm
+sqlite3changegroup_change_begin
+sqlite3changegroup_change_blob
+sqlite3changegroup_change_double
+sqlite3changegroup_change_finish
+sqlite3changegroup_change_int64
+sqlite3changegroup_change_null
+sqlite3changegroup_change_text
+sqlite3changegroup_config
 sqlite3changegroup_delete
 sqlite3changegroup_new
 sqlite3changegroup_output
