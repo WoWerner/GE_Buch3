@@ -1,4 +1,4 @@
-## Änderungen in der Version 3.6.0.1 (23.12.2026)
+## Änderungen in der Version 3.6.0.1 (24.12.2026)
 
 - **Zuwendungen per Mail**: 
   - besserer Text in der Mail
