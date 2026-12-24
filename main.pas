@@ -18,6 +18,7 @@ uses
   appsettings,
   LCLIntf,      //Openurl
   Menus,
+  MarkdownProcessor,
   ExtCtrls,
   ComCtrls;
 
@@ -190,6 +191,7 @@ uses
   personen,
   ausgabe,
   PgmUpdate,
+  html_anzeige,
   sachkonten,
   journal,
   input,
@@ -261,10 +263,13 @@ end;
 procedure TfrmMain.FormCreate(Sender: TObject);
 
 var
-  sRelease : String;
-  HTTP     : THTTPSend;
-  SR       : TSearchRec;
-  Ext      : String;
+  sRelease       : String;
+  HTTP           : THTTPSend;
+  SR             : TSearchRec;
+  Ext            : String;
+  MD             : TMarkdownProcessor;
+  HTML           : string;
+  frmHtmlAnzeige : TfrmHtmlAnzeige;
 
 begin
   Application.OnException := @HandleException;
@@ -426,21 +431,36 @@ begin
   if sProductVersionString <> sRelease
     then
       begin
-        //slAusgabe wird zweckentfremdet
         try
-          slHelp.LoadFromFile('releasenote_'+sProductVersionString+'.txt');
+          slHelp.LoadFromFile('releasenote_'+sProductVersionString+'.md');
         except
 
         end;
         if slHelp.Text <> ''
           then
-            if MessageDlg(slHelp.Text, mtConfirmation, [mbYes, mbNo],0) = mrNo
-              then
+            begin
+              frmHtmlAnzeige := TfrmHtmlAnzeige.Create(nil);
+              try
+                frmHtmlAnzeige.Caption:='Releasenotes';
+                MD := TMarkdownProcessor.CreateDialect(mdCommonMark);
                 try
-                  help.WriteIniVal(sIniFile, 'Programm', 'Version', sProductVersionString);
-                except
-
+                  HTML := MD.Process(slHelp.Text);
+                finally
+                  MD.Free;
                 end;
+                frmHtmlAnzeige.HTMLPanel.SetHtmlFromStr(
+                  '<html><head>' +
+                  '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">' +
+                  '</head><body>' +
+                  HTML +
+                  '</body></html>'
+                );
+                if frmHtmlAnzeige.ShowModal = mrNo then help.WriteIniVal(sIniFile, 'Programm', 'Version', GetProductVersionString);
+              finally
+                frmHtmlAnzeige.Free;
+              end;
+            end;
+        slHelp.Clear;
       end;
   //CleanUp
   if bCleanUpRequired
@@ -783,7 +803,7 @@ var
   i         : integer;
   rows      : longint;
   sHelp     : String;
-  FS: TFormatSettings;
+  FS        : TFormatSettings;
 
 begin
   FS := DefaultFormatSettings;
@@ -791,6 +811,7 @@ begin
 
   frmDM.ZQueryHelp.SQL.Text:='select * from konten where (konten.Kontotype = "A" or konten.Kontotype = "E") and (konten.Statistik <> 99) order by konten.Sortpos';
   frmDM.ZQueryHelp.Open;
+  sHelp := '';
   while (not frmDM.ZQueryHelp.EOF) do
     begin
       sHelp := sHelp + 'update konten set PlanSumme = '+Format('%11.2f', [frmDM.ZQueryHelp.FieldByName('PlanSumme').AsInteger / 100], FS)+
